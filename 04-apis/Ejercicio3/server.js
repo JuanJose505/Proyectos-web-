@@ -1,237 +1,222 @@
-
 import express from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { db } from "./db.js";
+import { verificarToken, soloAdmin } from "./middlewares.js";
 
 const app = express();
+const PORT = process.env.PORT || 3000;
+
 app.use(express.json());
 
-// 1. REGISTRO DE USUARIOS
-app.post("/register", async (req, res) => {
+function datosInvalidos(nombre, precio, stock) {
+  return (
+    typeof nombre !== "string" ||
+    nombre.trim() === "" ||
+    typeof precio !== "number" ||
+    precio < 0 ||
+    typeof stock !== "number" ||
+    stock < 0
+  );
+}
+
+const ERROR_BD = { error: "Error en la base de datos" };
+
+// ---------- AUTENTICACIÓN ----------
+
+// POST /registro -> guarda bcrypt.hash. 201 ok, 409 repetido, 400 datos malos
+app.post("/registro", async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
-      return res.status(400).json({ error: "Faltan datos" });
+    if (
+      typeof email !== "string" ||
+      !email.includes("@") ||
+      typeof password !== "string" ||
+      password.length < 6
+    ) {
+      return res.status(400).json({
+        error: "Email válido y contraseña de al menos 6 caracteres"
+      });
     }
 
     const hash = await bcrypt.hash(password, 10);
 
-    await db.query(
+    // El rol NO se toma del body: todo registro nuevo es "usuario"
+    const [resultado] = await db.query(
       "INSERT INTO usuarios (email, password) VALUES (?, ?)",
-      [email, hash]
+      [email.trim().toLowerCase(), hash]
     );
 
     res.status(201).json({
-      mensaje: "Usuario registrado correctamente"
+      id: resultado.insertId,
+      email: email.trim().toLowerCase(),
+      rol: "usuario"
     });
-
   } catch (error) {
-    console.log(error);
-    res.status(500).json({ error: "Error al registrar usuario" });
+    if (error.code === "ER_DUP_ENTRY") {
+      return res.status(409).json({ error: "El email ya está registrado" });
+    }
+    res.status(500).json(ERROR_BD);
   }
 });
 
-// 2. INICIO DE SESIÓN
+// POST /login -> compara y devuelve { token }
 app.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
-      return res.status(400).json({ error: "Faltan datos" });
+    if (typeof email !== "string" || typeof password !== "string") {
+      return res.status(400).json({ error: "Email y contraseña requeridos" });
     }
 
-    const [usuarios] = await db.query(
+    const [filas] = await db.query(
       "SELECT * FROM usuarios WHERE email = ?",
-      [email]
+      [email.trim().toLowerCase()]
     );
 
-    if (usuarios.length === 0) {
-      return res.status(401).json({ error: "Usuario no encontrado" });
-    }
+    // Mismo mensaje si no existe o si la clave es mala (no revelar cuál)
+    const usuario = filas[0];
+    const coincide = usuario
+      ? await bcrypt.compare(password, usuario.password)
+      : false;
 
-    const usuario = usuarios[0];
-
-    const passwordValida = await bcrypt.compare(
-      password,
-      usuario.password
-    );
-
-    if (!passwordValida) {
-      return res.status(401).json({ error: "Contraseña incorrecta" });
+    if (!coincide) {
+      return res.status(401).json({ error: "Credenciales incorrectas" });
     }
 
     const token = jwt.sign(
-      { id: usuario.id, rol: usuario.rol },
+      { id: usuario.id, email: usuario.email, rol: usuario.rol },
       process.env.JWT_SECRET,
       { expiresIn: "1h" }
     );
 
-    res.status(200).json({
-      mensaje: "Inicio de sesión exitoso",
-      token
-    });
-
+    res.status(200).json({ token });
   } catch (error) {
-    console.log(error);
-    res.status(500).json({ error: "Error al iniciar sesión" });
+    res.status(500).json(ERROR_BD);
   }
 });
 
-// 3. MIDDLEWARE PARA VERIFICAR TOKEN
-function verificarToken(req, res, next) {
-  const authHeader = req.headers["authorization"];
+// ---------- PRODUCTOS ----------
 
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return res.status(401).json({
-      error: "Token no proporcionado"
-    });
-  }
-
-  const token = authHeader.split(" ")[1];
-
-  jwt.verify(token, process.env.JWT_SECRET, (error, usuario) => {
-    if (error) {
-      return res.status(403).json({
-        error: "Token inválido o expirado"
-      });
-    }
-
-    req.usuario = usuario;
-    next();
-  });
-}
-
-// 4. MIDDLEWARE PARA VERIFICAR ADMINISTRADOR
-function verificarAdmin(req, res, next) {
-  if (req.usuario.rol !== "admin") {
-    return res.status(403).json({
-      error: "No tienes permisos de administrador"
-    });
-  }
-
-  next();
-}
-
-// Lista de productos en memoria
-let productos = [
-  { id: 1, nombre: "Teclado", precio: 80000, stock: 10 },
-  { id: 2, nombre: "Mouse", precio: 35000, stock: 25 }
-];
-
-let siguienteId = 3;
-
-// 5. GET /productos (Público)
-app.get("/productos", (req, res) => {
-  const { max } = req.query;
-
-  if (max !== undefined) {
-    const maxPrecio = Number(max);
-    const filtrados = productos.filter((p) => p.precio <= maxPrecio);
-    return res.status(200).json(filtrados);
-  }
-
-  res.status(200).json(productos);
-});
-
-// 6. GET /productos/:id (Público)
-app.get("/productos/:id", (req, res) => {
-  const id = Number(req.params.id);
-  const producto = productos.find((p) => p.id === id);
-
-  if (!producto) {
-    return res.status(404).json({ error: "No existe" });
-  }
-
-  res.status(200).json(producto);
-});
-
-// 7. POST /productos (Requiere token)
-app.post("/productos", verificarToken, (req, res) => {
-  const { nombre, precio, stock } = req.body;
-
-  if (!nombre || precio === undefined) {
-    return res.status(400).json({ error: "Faltan datos" });
-  }
-
-  if (precio < 0 || (stock !== undefined && stock < 0)) {
-    return res.status(400).json({
-      error: "El precio y el stock deben ser >= 0"
-    });
-  }
-
-  const nuevo = {
-    id: siguienteId++,
-    nombre,
-    precio: Number(precio),
-    stock: stock !== undefined ? Number(stock) : 0
-  };
-
-  productos.push(nuevo);
-  res.status(201).json(nuevo);
-});
-
-// 8. PUT /productos/:id (Requiere token)
-app.put("/productos/:id", verificarToken, (req, res) => {
-  const id = Number(req.params.id);
-  const producto = productos.find((p) => p.id === id);
-
-  if (!producto) {
-    return res.status(404).json({ error: "No existe" });
-  }
-
-  const { nombre, precio, stock } = req.body;
-
-  if (!nombre || precio === undefined || stock === undefined) {
-    return res.status(400).json({
-      error: "PUT exige todos los campos (nombre, precio, stock)"
-    });
-  }
-
-  if (precio < 0 || stock < 0) {
-    return res.status(400).json({
-      error: "El precio y el stock deben ser >= 0"
-    });
-  }
-
-  producto.nombre = nombre;
-  producto.precio = Number(precio);
-  producto.stock = Number(stock);
-
-  res.status(200).json(producto);
-});
-
-// 9. PATCH /productos/:id (Requiere token)
-app.patch("/productos/:id", verificarToken, async (req, res) => {
+// GET /productos (público)
+app.get("/productos", async (req, res) => {
   try {
-    const { nombre, precio, stock } = req.body ?? {};
+    const { max } = req.query;
 
-    if (nombre === undefined && precio === undefined && stock === undefined) {
+    if (max === undefined) {
+      const [filas] = await db.query("SELECT * FROM productos");
+      return res.status(200).json(filas);
+    }
+
+    const precioMaximo = Number(max);
+
+    if (Number.isNaN(precioMaximo) || precioMaximo < 0) {
       return res.status(400).json({
-        error: "Envía al menos un campo: nombre, precio o stock"
+        error: "El parámetro max debe ser un número mayor o igual a cero"
       });
     }
 
-    if (precio !== undefined && precio < 0) {
-      return res.status(400).json({ error: "El precio debe ser >= 0" });
-    }
-
-    if (stock !== undefined && stock < 0) {
-      return res.status(400).json({ error: "El stock debe ser >= 0" });
-    }
-
-    const [r] = await db.query(
-      `UPDATE productos
-       SET nombre = COALESCE(?, nombre),
-           precio = COALESCE(?, precio),
-           stock = COALESCE(?, stock)
-       WHERE id = ?`,
-      [nombre ?? null, precio ?? null, stock ?? null, req.params.id]
+    const [filas] = await db.query(
+      "SELECT * FROM productos WHERE precio <= ?",
+      [precioMaximo]
     );
 
-    if (r.affectedRows === 0) {
-      return res.status(404).json({ error: "No existe" });
+    res.status(200).json(filas);
+  } catch (error) {
+    res.status(500).json(ERROR_BD);
+  }
+});
+
+// GET /productos/:id (público)
+app.get("/productos/:id", async (req, res) => {
+  try {
+    const [filas] = await db.query(
+      "SELECT * FROM productos WHERE id = ?",
+      [req.params.id]
+    );
+
+    if (filas.length === 0) {
+      return res.status(404).json({ error: "Producto no encontrado" });
+    }
+
+    res.status(200).json(filas[0]);
+  } catch (error) {
+    res.status(500).json(ERROR_BD);
+  }
+});
+
+// POST /productos (requiere token)
+app.post("/productos", verificarToken, async (req, res) => {
+  try {
+    const { nombre, precio, stock = 0 } = req.body;
+
+    if (datosInvalidos(nombre, precio, stock)) {
+      return res.status(400).json({
+        error: "Nombre, precio o stock no son válidos"
+      });
+    }
+
+    const [resultado] = await db.query(
+      "INSERT INTO productos (nombre, precio, stock) VALUES (?, ?, ?)",
+      [nombre.trim(), precio, stock]
+    );
+
+    res.status(201).json({
+      id: resultado.insertId,
+      nombre: nombre.trim(),
+      precio,
+      stock
+    });
+  } catch (error) {
+    res.status(500).json(ERROR_BD);
+  }
+});
+
+// PUT /productos/:id (requiere token)
+app.put("/productos/:id", verificarToken, async (req, res) => {
+  try {
+    const { nombre, precio, stock } = req.body;
+
+    if (datosInvalidos(nombre, precio, stock)) {
+      return res.status(400).json({
+        error: "PUT requiere nombre, precio y stock válidos"
+      });
+    }
+
+    const [resultado] = await db.query(
+      "UPDATE productos SET nombre = ?, precio = ?, stock = ? WHERE id = ?",
+      [nombre.trim(), precio, stock, req.params.id]
+    );
+
+    if (resultado.affectedRows === 0) {
+      return res.status(404).json({ error: "Producto no encontrado" });
+    }
+
+    res.status(200).json({
+      id: Number(req.params.id),
+      nombre: nombre.trim(),
+      precio,
+      stock
+    });
+  } catch (error) {
+    res.status(500).json(ERROR_BD);
+  }
+});
+
+// PATCH /productos/:id (requiere token)
+app.patch("/productos/:id", verificarToken, async (req, res) => {
+  try {
+    const camposPermitidos = ["nombre", "precio", "stock"];
+    const camposRecibidos = Object.keys(req.body);
+
+    if (
+      camposRecibidos.length === 0 ||
+      camposRecibidos.some((campo) => !camposPermitidos.includes(campo))
+    ) {
+      return res.status(400).json({
+        error: "Envía al menos un campo válido: nombre, precio o stock"
+      });
     }
 
     const [filas] = await db.query(
@@ -239,34 +224,59 @@ app.patch("/productos/:id", verificarToken, async (req, res) => {
       [req.params.id]
     );
 
-    res.status(200).json(filas[0]);
+    if (filas.length === 0) {
+      return res.status(404).json({ error: "Producto no encontrado" });
+    }
 
+    const actual = filas[0];
+    const nombre = req.body.nombre ?? actual.nombre;
+    const precio = req.body.precio ?? actual.precio;
+    const stock = req.body.stock ?? actual.stock;
+
+    if (datosInvalidos(nombre, precio, stock)) {
+      return res.status(400).json({
+        error: "Los datos enviados no son válidos"
+      });
+    }
+
+    await db.query(
+      "UPDATE productos SET nombre = ?, precio = ?, stock = ? WHERE id = ?",
+      [nombre.trim(), precio, stock, req.params.id]
+    );
+
+    res.status(200).json({
+      id: actual.id,
+      nombre: nombre.trim(),
+      precio,
+      stock
+    });
   } catch (error) {
-    console.log(error);
-    res.status(500).json({ error: "Error en la base de datos" });
+    res.status(500).json(ERROR_BD);
   }
 });
 
-// 10. DELETE /productos/:id (Solo administrador)
-app.delete(
-  "/productos/:id",
-  verificarToken,
-  verificarAdmin,
-  (req, res) => {
-    const id = Number(req.params.id);
-    const i = productos.findIndex((p) => p.id === id);
+// DELETE /productos/:id (token + admin)
+app.delete("/productos/:id", verificarToken, soloAdmin, async (req, res) => {
+  try {
+    const [resultado] = await db.query(
+      "DELETE FROM productos WHERE id = ?",
+      [req.params.id]
+    );
 
-    if (i === -1) {
-      return res.status(404).json({ error: "No existe" });
+    if (resultado.affectedRows === 0) {
+      return res.status(404).json({ error: "Producto no encontrado" });
     }
 
-    productos.splice(i, 1);
     res.status(204).end();
+  } catch (error) {
+    res.status(500).json(ERROR_BD);
   }
-);
+});
 
-const PORT = 3000;
-
-app.listen(PORT, () => {
+app.listen(PORT, (error) => {
+  if (error) {
+    console.error(`No se pudo iniciar en el puerto ${PORT}:`, error.message);
+    process.exit(1);
+  }
   console.log(`Servidor listo en http://localhost:${PORT}`);
 });
