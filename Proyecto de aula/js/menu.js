@@ -17,12 +17,19 @@ function cerrarMenuMovil() {
   fondoOscuro.classList.add("oculto");
 }
 
-// El número junto a "Órdenes" son las órdenes que todavía hay que atender
-function actualizarInsigniaOrdenes() {
-  const ordenesPorAtender = leerLista("ordenes").filter(function (orden) {
-    return orden.estado === "pendiente" || orden.estado === "proceso";
-  });
-  document.getElementById("insignia-ordenes").textContent = ordenesPorAtender.length;
+// El número junto a "Órdenes" son las órdenes que todavía hay que atender.
+// Si le pasan la lista de órdenes (como hace la pantalla de Órdenes) la usa;
+// si no, la pide al servidor.
+async function actualizarInsigniaOrdenes(ordenes) {
+  try {
+    const lista = Array.isArray(ordenes) ? ordenes : await listar("ordenes");
+    const ordenesPorAtender = lista.filter(function (orden) {
+      return orden.estado === "pendiente" || orden.estado === "proceso";
+    });
+    document.getElementById("insignia-ordenes").textContent = ordenesPorAtender.length;
+  } catch (error) {
+    // Si falla, el número se queda como estaba. El error ya lo muestra la propia pantalla.
+  }
 }
 
 document.getElementById("boton-menu").addEventListener("click", alternarMenu);

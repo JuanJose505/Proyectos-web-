@@ -16,6 +16,7 @@ function crearCeldaCliente(nombreCliente) {
   return crearCelda(contenedor);
 }
 
+// El servidor ya trae "cliente" y "producto" como nombres (gracias al JOIN)
 function crearFilaOrden(orden) {
   const estado = ESTADOS_ORDEN[orden.estado];
   const fila = crearElemento("tr");
@@ -39,17 +40,7 @@ function pasaFiltroDeEstado(orden) {
 }
 
 // ----- Formulario -----
-// "#ORD-7829" -> la siguiente es "#ORD-7830"
-function calcularCodigoOrden(ordenes) {
-  const numeros = ordenes.map(function (orden) { return Number(orden.codigo.replace("#ORD-", "")); });
-  const mayor = numeros.length > 0 ? Math.max(...numeros) : 7000;
-  return "#ORD-" + (mayor + 1);
-}
-
-function agregarCodigoDeOrden(datos) {
-  return { ...datos, codigo: calcularCodigoOrden(leerLista("ordenes")) };
-}
-
+// Aquí "cliente" y "producto" guardan el ID que trae el select (así los valida validarOrden)
 function leerFormularioOrden() {
   return {
     cliente: valorDe("cliente"),
@@ -60,22 +51,39 @@ function leerFormularioOrden() {
   };
 }
 
+// La base de datos guarda ids, no nombres. El código (#ORD-xxxx) lo genera el servidor.
 function convertirOrden(datos) {
-  return { ...datos, total: Number(datos.total) };
+  return {
+    cliente_id: Number(datos.cliente),
+    producto_id: Number(datos.producto),
+    fecha: datos.fecha,
+    total: Number(datos.total),
+    estado: datos.estado
+  };
 }
 
 function llenarFormularioOrden(orden) {
-  escribirValor("cliente", orden.cliente);
-  escribirValor("producto", orden.producto);
+  escribirValor("cliente", orden.cliente_id);
+  escribirValor("producto", orden.producto_id);
   escribirValor("fecha", orden.fecha);
   escribirValor("total", orden.total);
   escribirValor("estado", orden.estado);
 }
 
-// Los clientes y productos que se pueden elegir vienen de lo que hay guardado
-function llenarOpcionesDelFormulario() {
-  llenarOpciones("cliente", leerLista("clientes").map(function (cliente) { return cliente.nombre; }));
-  llenarOpciones("producto", leerLista("productos").map(function (producto) { return producto.nombre; }));
+// Los clientes y productos que se pueden elegir vienen de la base de datos.
+// Cada opción muestra el nombre, pero su valor es el id.
+async function llenarOpcionesDelFormulario() {
+  try {
+    const [clientes, productos] = await Promise.all([listar("clientes"), listar("productos")]);
+    llenarOpciones("cliente", clientes.map(function (cliente) {
+      return { valor: cliente.id, texto: cliente.nombre };
+    }));
+    llenarOpciones("producto", productos.map(function (producto) {
+      return { valor: producto.id, texto: producto.nombre };
+    }));
+  } catch (error) {
+    mostrarAviso(error.message);
+  }
 }
 
 llenarOpcionesDelFormulario();
@@ -96,7 +104,6 @@ const pantallaOrdenes = iniciarCrud({
   llenarFormulario: llenarFormularioOrden,
   validar: validarOrden,
   convertir: convertirOrden,
-  prepararNuevo: agregarCodigoDeOrden,
   filtroAdicional: pasaFiltroDeEstado,
   alPintar: actualizarInsigniaOrdenes
 });

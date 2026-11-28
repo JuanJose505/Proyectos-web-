@@ -5,6 +5,8 @@ const listadoInventario = document.getElementById("listado");
 const buscadorInventario = document.getElementById("buscador");
 const mensajeVacioInventario = document.getElementById("mensaje-vacio");
 
+let productosInventario = []; // copia de los productos que hay en la base de datos
+
 function crearFilaInventario(producto) {
   const fila = crearElemento("div", "fila");
   fila.append(
@@ -15,8 +17,9 @@ function crearFilaInventario(producto) {
   return fila;
 }
 
+// Pinta desde la copia, sin pedir nada al servidor (así el buscador no hace una petición por tecla)
 function pintarInventario() {
-  const productos = filtrarRegistros(leerLista("productos"), buscadorInventario.value, ["nombre", "categoria"]);
+  const productos = filtrarRegistros(productosInventario, buscadorInventario.value, ["nombre", "categoria"]);
   vaciarElemento(listadoInventario);
   productos.forEach(function (producto) {
     listadoInventario.appendChild(crearFilaInventario(producto));
@@ -24,5 +27,15 @@ function pintarInventario() {
   mostrarSi(mensajeVacioInventario, productos.length === 0);
 }
 
+async function cargarInventario() {
+  try {
+    productosInventario = await listar("productos");
+  } catch (error) {
+    mostrarAviso(error.message);
+    return;
+  }
+  pintarInventario();
+}
+
 buscadorInventario.addEventListener("input", pintarInventario);
-pintarInventario();
+cargarInventario();

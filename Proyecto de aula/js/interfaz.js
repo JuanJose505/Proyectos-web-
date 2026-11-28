@@ -32,11 +32,11 @@ function escribirValor(idCampo, valor) {
   document.getElementById(idCampo).value = valor;
 }
 
-function llenarOpciones(idSelect, textos) {
+function llenarOpciones(idSelect, opciones) {
   const select = document.getElementById(idSelect);
-  textos.forEach(function (texto) {
-    const opcion = crearElemento("option", "", texto);
-    opcion.value = texto;
+  opciones.forEach(function (item) {
+    const opcion = crearElemento("option", "", item.texto);
+    opcion.value = item.valor;
     select.appendChild(opcion);
   });
 }
