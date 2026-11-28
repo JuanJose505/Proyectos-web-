@@ -35,3 +35,29 @@ async function actualizarInsigniaOrdenes(ordenes) {
 document.getElementById("boton-menu").addEventListener("click", alternarMenu);
 fondoOscuro.addEventListener("click", cerrarMenuMovil);
 actualizarInsigniaOrdenes();
+
+function pintarNombreAdministrador(sesion) {
+  const nombre = sesion.nombre || sesion.email;
+  document.querySelectorAll("[data-nombre-admin]").forEach((elemento) => {
+    elemento.textContent = nombre;
+  });
+  document.querySelectorAll("[data-avatar-admin]").forEach((elemento) => {
+    elemento.textContent = obtenerIniciales(nombre);
+  });
+}
+
+async function cargarSesionPanel() {
+  try {
+    const sesion = await pedir("sesion");
+    if (sesion.rol === "admin") {
+      pintarNombreAdministrador(sesion);
+      return sesion;
+    }
+  } catch (error) {
+    // La pantalla de login permite volver a iniciar sesión.
+  }
+  window.location.replace("/login.html");
+  return null;
+}
+
+const sesionPanel = cargarSesionPanel();

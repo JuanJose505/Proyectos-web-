@@ -1,0 +1,1 @@
+ALTER TABLE usuarios ADD COLUMN nombre VARCHAR(100) NULL;

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catálogo | TecnoMovil</title>
+  <link rel="icon" href="/img/transparent-image.svg">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/catalogo.css">
+  <script src="/js/api.js" defer></script>
+  <script src="/js/formato.js" defer></script>
+  <script src="/js/interfaz.js" defer></script>
+  <script src="/js/catalogo.js" defer></script>
+</head>
+<body class="pagina-catalogo">
+  <header class="cabecera-catalogo">
+    <div class="ancho-catalogo logo-texto">
+      <strong>Tecno<span>Movil</span></strong>
+    </div>
+  </header>
+
+  <main class="ancho-catalogo contenido-catalogo">
+    <h1>Celulares y gadgets</h1>
+    <p class="gris" id="estado-catalogo" role="status">Cargando productos…</p>
+    <div class="productos-catalogo" id="productos-catalogo"></div>
+  </main>
+
+  <dialog class="dialogo-compra" id="dialogo-compra" aria-labelledby="titulo-compra">
+    <h2 id="titulo-compra">Compra de demostración</h2>
+    <p>Las compras no están disponibles en esta demo.</p>
+    <form method="dialog">
+      <button class="boton boton-morado" type="submit" autofocus>Entendido</button>
+    </form>
+  </dialog>
+</body>
+</html>

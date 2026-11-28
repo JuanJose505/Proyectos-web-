@@ -36,29 +36,37 @@ app.use(express.static(raiz));
 
 // ==================== AUTENTICACIÓN ====================
 
-// POST /api/registro -> guarda el hash de la contraseña. 201 ok, 409 repetido, 400 datos malos
-app.post("/api/registro", async (req, res) => {
-  try {
-    const { email, password } = req.body;
+function limpiarNombreUsuario(nombre) {
+  return typeof nombre === "string" ? nombre.trim().replace(/\s+/g, " ") : "";
+}
 
-    if (
-      typeof email !== "string" || !email.includes("@") ||
-      typeof password !== "string" || password.length < 6
-    ) {
-      return res.status(400).json({
-        error: "Email válido y contraseña de al menos 6 caracteres",
-      });
+// Los administradores pueden crear cuentas y elegir su rol.
+app.post("/api/registro", verificarToken, soloAdmin, async (req, res) => {
+  try {
+    const { email, password, nombre, rol = "usuario" } = req.body;
+    const correo = typeof email === "string" ? email.trim().toLowerCase() : "";
+    const nombreLimpio = limpiarNombreUsuario(nombre);
+
+    if (correo.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+      return res.status(400).json({ error: "Ingresa un correo válido de hasta 100 caracteres" });
+    }
+    if (typeof password !== "string" || password.length < 6 || Buffer.byteLength(password, "utf8") > 72) {
+      return res.status(400).json({ error: "La contraseña debe tener al menos 6 caracteres y un máximo de 72 bytes" });
+    }
+    if (rol !== "usuario" && rol !== "admin") {
+      return res.status(400).json({ error: "El rol debe ser usuario o admin" });
+    }
+    if (nombre !== undefined && (!nombreLimpio || nombreLimpio.length > 100)) {
+      return res.status(400).json({ error: "Ingresa un nombre de hasta 100 caracteres" });
     }
 
-    const emailLimpio = email.trim().toLowerCase();
     const hash = await bcrypt.hash(password, 10);
-
-    // El rol NO se toma del body: todo registro nuevo es "usuario"
+    const nombreGuardado = nombreLimpio || null;
     const [resultado] = await db.query(
-      "INSERT INTO usuarios (email, password) VALUES (?, ?)",
-      [emailLimpio, hash]
+      "INSERT INTO usuarios (nombre, email, password, rol) VALUES (?, ?, ?, ?)",
+      [nombreGuardado, correo, hash, rol]
     );
-    res.status(201).json({ id: resultado.insertId, email: emailLimpio, rol: "usuario" });
+    res.status(201).json({ id: resultado.insertId, nombre: nombreGuardado, email: correo, rol });
   } catch (error) {
     if (error.code === "ER_DUP_ENTRY") {
       return res.status(409).json({ error: "El email ya está registrado" });
@@ -97,7 +105,50 @@ app.post("/api/login", async (req, res) => {
       { expiresIn: "1h" }
     );
 
+    res.cookie("sesion", token, 
+    {
+      httpOnly: true,
+      sameSite: "strict",
+      secure: req.secure,
+      maxAge: 60 * 60 * 1000,
+      path: "/",
+    });
+
     res.status(200).json({ token });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json(ERROR_BD);
+  }
+});
+
+app.get("/api/sesion", verificarToken, async (req, res) => {
+  try {
+    const { id, email, rol } = req.usuario;
+    const [filas] = await db.query("SELECT nombre FROM usuarios WHERE id = ?", [id]);
+    if (!filas[0]) {
+      return res.status(401).json({ error: "La cuenta de esta sesión ya no existe" });
+    }
+    res.set("Cache-Control", "no-store");
+    res.json({ id, email, rol, nombre: filas[0].nombre });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json(ERROR_BD);
+  }
+});
+
+app.patch("/api/sesion", verificarToken, soloAdmin, async (req, res) => {
+  const nombre = limpiarNombreUsuario(req.body.nombre);
+  if (!nombre || nombre.length > 100) {
+    return res.status(400).json({ error: "Ingresa un nombre de hasta 100 caracteres" });
+  }
+
+  try {
+    const { id, email, rol } = req.usuario;
+    const [resultado] = await db.query("UPDATE usuarios SET nombre = ? WHERE id = ?", [nombre, id]);
+    if (resultado.affectedRows === 0) {
+      return res.status(401).json({ error: "La cuenta de esta sesión ya no existe" });
+    }
+    res.json({ id, email, rol, nombre });
   } catch (error) {
     console.error(error);
     res.status(500).json(ERROR_BD);
@@ -107,7 +158,7 @@ app.post("/api/login", async (req, res) => {
 // GET /api/usuarios -> lista de usuarios (token + admin). Nunca devuelve la contraseña.
 app.get("/api/usuarios", verificarToken, soloAdmin, async (req, res) => {
   try {
-    const [filas] = await db.query("SELECT id, email, rol FROM usuarios ORDER BY id");
+    const [filas] = await db.query("SELECT id, nombre, email, rol FROM usuarios ORDER BY id");
     res.status(200).json(filas);
   } catch (error) {
     console.error(error);
@@ -150,7 +201,7 @@ app.get("/api/productos/:id", async (req, res) => {
   }
 });
 
-app.post("/api/productos", verificarToken, async (req, res) => {
+app.post("/api/productos", verificarToken, soloAdmin, async (req, res) => {
   try {
     if (productoInvalido(req.body)) {
       return res.status(400).json({ error: "Datos de producto no válidos" });
@@ -175,7 +226,7 @@ app.post("/api/productos", verificarToken, async (req, res) => {
   }
 });
 
-app.put("/api/productos/:id", verificarToken, async (req, res) => {
+app.put("/api/productos/:id", verificarToken, soloAdmin, async (req, res) => {
   try {
     if (productoInvalido(req.body)) {
       return res.status(400).json({ error: "Datos de producto no válidos" });
@@ -203,7 +254,7 @@ app.put("/api/productos/:id", verificarToken, async (req, res) => {
   }
 });
 
-app.patch("/api/productos/:id", verificarToken, async (req, res) => {
+app.patch("/api/productos/:id", verificarToken, soloAdmin, async (req, res) => {
   try {
     // El id viene en la URL, así que se ignora si llega en el body
     const { id, ...cambios } = req.body;
@@ -266,7 +317,7 @@ app.delete("/api/productos/:id", verificarToken, soloAdmin, async (req, res) => 
 
 // ==================== CLIENTES ====================
 // Datos personales: todas las rutas piden token. Eliminar pide además ser admin.
-app.use("/api/clientes", verificarToken);
+app.use("/api/clientes", verificarToken, soloAdmin);
 
 function clienteInvalido({ nombre, correo, telefono }) {
   return (
@@ -366,7 +417,7 @@ app.delete("/api/clientes/:id", soloAdmin, async (req, res) => {
 
 // ==================== ÓRDENES ====================
 // Todas las rutas piden token. Eliminar pide además ser admin.
-app.use("/api/ordenes", verificarToken);
+app.use("/api/ordenes", verificarToken, soloAdmin);
 
 const ESTADOS = ["pendiente", "proceso", "entregada", "cancelada"];
 

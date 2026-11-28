@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Usuarios | TecnoMovil</title>
+  <link rel="icon"  href="img/transparent-image.svg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <aside class="sidebar" id="sidebar">
+    <a class="logo" href="productos.html">
+      <span class="logo-icono">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="#ffffff" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+      </span>
+      <span class="logo-texto">
+        <strong>Tecno<span>Movil</span></strong>
+        <small>Panel admin</small>
+      </span>
+    </a>
+
+    <nav class="menu">
+      <p class="menu-titulo">Menú principal</p>
+      <a class="menu-link" href="ordenes.html">Órdenes <span class="contador" id="insignia-ordenes">0</span></a>
+      <a class="menu-link" href="productos.html">Productos</a>
+      <a class="menu-link" href="clientes.html">Clientes</a>
+
+      <p class="menu-titulo">Espacio de trabajo</p>
+      <a class="menu-link activo" href="usuarios.html" aria-current="page">Usuarios</a>
+      <a class="menu-link" href="inventario.html">Inventario</a>
+    </nav>
+
+    <div class="ayuda">
+      <strong>¿Necesitas ayuda?</strong>
+      <p>Nuestro equipo de soporte está aquí para ayudarte.</p>
+      <a href="#">Contactar a soporte →</a>
+    </div>
+
+    <div class="usuario">
+      <span class="avatar" data-avatar-admin aria-hidden="true"></span>
+      <div>
+        <strong data-nombre-admin></strong>
+        <small>Administrador</small>
+      </div>
+    </div>
+  </aside>
+
+  <div class="fondo-oscuro oculto" id="fondo"></div>
+
+  <div class="pagina">
+    <header class="topbar">
+      <button class="boton-menu" id="boton-menu">☰</button>
+      <p class="ruta">Páginas / <strong>Usuarios</strong></p>
+      <div class="topbar-derecha">
+        <strong class="nombre-admin-topbar" data-nombre-admin></strong>
+        <span class="avatar" data-avatar-admin aria-hidden="true"></span>
+      </div>
+    </header>
+
+    <main class="contenido" id="contenido-usuarios" hidden>
+      <h1>Usuarios</h1>
+
+      <div class="secciones-usuarios">
+        <section class="tarjeta caja-form">
+          <h2>Crear cuenta</h2>
+          <form id="formulario-usuario" class="formulario" method="post">
+            <div class="campo">
+              <label for="nombre-usuario">Nombre</label>
+              <input id="nombre-usuario" maxlength="100" required>
+            </div>
+            <div class="campo">
+              <label for="correo-usuario">Correo</label>
+              <input id="correo-usuario" type="email" maxlength="100" required>
+            </div>
+            <div class="campo">
+              <label for="clave-usuario">Contraseña</label>
+              <input id="clave-usuario" type="password" autocomplete="new-password" minlength="6" maxlength="72" required>
+            </div>
+            <div class="campo">
+              <label for="rol-usuario">Rol</label>
+              <select id="rol-usuario">
+                <option value="usuario">Cliente</option>
+                <option value="admin">Administrador</option>
+              </select>
+            </div>
+            <button class="boton boton-morado" type="submit">Crear cuenta</button>
+            <p class="error" id="error-usuario" role="alert"></p>
+            <p class="gris" id="estado-usuario" role="status"></p>
+          </form>
+        </section>
+
+        <section class="tarjeta caja-form">
+          <h2>Mi perfil</h2>
+          <form id="formulario-perfil" class="formulario" method="post">
+            <div class="campo">
+              <label for="nombre-perfil">Nombre que se muestra en el panel</label>
+              <input id="nombre-perfil" autocomplete="name" maxlength="100" required>
+            </div>
+            <button class="boton boton-morado" type="submit">Guardar nombre</button>
+            <p class="error" id="error-perfil" role="alert"></p>
+            <p class="gris" id="estado-perfil" role="status"></p>
+          </form>
+        </section>
+      </div>
+
+      <section class="tarjeta tarjeta-cuentas" aria-labelledby="titulo-cuentas">
+        <div class="tarjeta-arriba">
+          <h2 id="titulo-cuentas">Cuentas registradas</h2>
+        </div>
+        <div class="lista" id="listado-usuarios"></div>
+        <p class="error lista" id="error-listado-usuarios" role="alert"></p>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/formato.js"></script>
+  <script src="js/interfaz.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/usuarios.js"></script>
+</body>
+</html>

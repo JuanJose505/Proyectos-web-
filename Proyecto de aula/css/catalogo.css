@@ -1,0 +1,86 @@
+.pagina-catalogo {
+  display: block;
+}
+
+.ancho-catalogo {
+  width: min(calc(100% - 40px), 1160px);
+  margin-inline: auto;
+}
+
+.cabecera-catalogo {
+  padding: 18px 0;
+  background: white;
+  border-bottom: 1px solid var(--borde);
+}
+
+.contenido-catalogo {
+  padding: clamp(24px, 5vw, 52px) 0 48px;
+}
+
+.contenido-catalogo h1 {
+  margin-bottom: 24px;
+}
+
+.productos-catalogo {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 20px;
+}
+
+.producto-catalogo {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+}
+
+.foto-catalogo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 0;
+  color: var(--gris);
+  font-size: 15px;
+}
+
+.foto-catalogo img {
+  object-fit: contain;
+}
+
+.detalles-catalogo {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  align-items: center;
+  grid-template-rows: auto 1fr auto auto auto;
+  gap: 10px;
+  padding: 18px;
+}
+
+.detalles-catalogo h2 {
+  margin: 0;
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+
+.precio-catalogo {
+  margin: 0;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.detalles-catalogo .boton {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.dialogo-compra {
+  width: min(calc(100% - 40px), 420px);
+  padding: 24px;
+  color: var(--texto);
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+}
+
+.dialogo-compra::backdrop {
+  background: rgb(31 41 55 / 55%);
+}
