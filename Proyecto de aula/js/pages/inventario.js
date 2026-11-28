@@ -29,7 +29,7 @@ function pintarInventario() {
 
 async function cargarInventario() {
   try {
-    productosInventario = await listar("productos");
+    productosInventario = await productosService.listar();
   } catch (error) {
     mostrarAviso(error.message);
     return;
@@ -38,4 +38,4 @@ async function cargarInventario() {
 }
 
 buscadorInventario.addEventListener("input", pintarInventario);
-cargarInventario();
+sesionPanel.then((sesion) => { if (sesion) return cargarInventario(); });

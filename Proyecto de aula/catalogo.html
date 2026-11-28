@@ -7,15 +7,20 @@
   <link rel="icon" href="/img/transparent-image.svg">
   <link rel="stylesheet" href="/css/styles.css">
   <link rel="stylesheet" href="/css/catalogo.css">
-  <script src="/js/api.js" defer></script>
+  <script src="/js/config.js" defer></script>
+  <script src="/js/sesion.js" defer></script>
+  <script src="/js/services/http.js" defer></script>
+  <script src="/js/services/auth.service.js" defer></script>
+  <script src="/js/services/productos.service.js" defer></script>
   <script src="/js/formato.js" defer></script>
   <script src="/js/interfaz.js" defer></script>
-  <script src="/js/catalogo.js" defer></script>
+  <script src="/js/pages/catalogo.js" defer></script>
 </head>
 <body class="pagina-catalogo">
   <header class="cabecera-catalogo">
-    <div class="ancho-catalogo logo-texto">
-      <strong>Tecno<span>Movil</span></strong>
+    <div class="ancho-catalogo barra-catalogo">
+      <span class="logo-texto"><strong>Tecno<span>Movil</span></strong></span>
+      <button class="boton boton-blanco sesion-salir" type="button" data-cerrar-sesion>Salir</button>
     </div>
   </header>
 

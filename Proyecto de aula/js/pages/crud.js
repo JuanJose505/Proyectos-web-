@@ -1,10 +1,10 @@
 // RESPONSABILIDAD: el flujo de una pantalla con listado, formulario, editar y eliminar.
 // Es genérico: no sabe si trabaja con productos, clientes u órdenes.
 // Cada pantalla le entrega una "configuración" con lo que cambia entre ellas.
-// Los datos ya no están en localStorage: se piden al servidor con api.js.
+// Los datos ya no están en localStorage: se piden al servidor con el servicio del recurso.
 //
 // Configuración que recibe:
-//   clave, camposBusqueda, textos, crearFila, leerFormulario, llenarFormulario, validar
+//   servicio, camposBusqueda, textos, crearFila, leerFormulario, llenarFormulario, validar
 //   (opcionales) convertir, prepararNuevo, filtroAdicional, alPintar
 
 function iniciarCrud(config) {
@@ -19,6 +19,7 @@ function iniciarCrud(config) {
   let registros = []; // copia de lo que hay en la base de datos (se llena en cargarRegistros)
   let idEditando = null; // null = el formulario está registrando uno nuevo
   let idAEliminar = null;
+  let solicitudEdicion = 0;
 
   // ----- Datos -----
   // Los ids de MySQL son números, pero dataset.id (del HTML) siempre es texto.
@@ -32,7 +33,7 @@ function iniciarCrud(config) {
   // Pide la lista al servidor y la pinta. Es la ÚNICA función que consulta la lista.
   async function cargarRegistros() {
     try {
-      registros = await listar(config.clave);
+      registros = await config.servicio.listar();
     } catch (error) {
       mostrarAviso(error.message);
       return;
@@ -75,31 +76,41 @@ function iniciarCrud(config) {
   }
 
   function abrirFormularioNuevo() {
+    solicitudEdicion += 1;
     idEditando = null;
+    if (botonExistencias) botonExistencias.hidden = true;
     formulario.reset();
     mostrarFormulario(config.textos.nuevo);
   }
 
-  function abrirFormularioEdicion(id) {
-    idEditando = id;
-    formulario.reset();
-    config.llenarFormulario(buscarEnCopia(id));
-    mostrarFormulario(config.textos.editar);
+  async function abrirFormularioEdicion(id) {
+    const solicitud = ++solicitudEdicion;
+    try {
+      const registro = await config.servicio.obtener(id);
+      if (solicitud !== solicitudEdicion) return;
+      idEditando = id;
+      formulario.reset();
+      config.llenarFormulario(registro);
+      if (botonExistencias) botonExistencias.hidden = false;
+      mostrarFormulario(config.textos.editar);
+    } catch (error) {
+      if (solicitud === solicitudEdicion) mostrarAviso(error.message);
+    }
   }
 
   // ----- Guardar -----
   async function guardarRegistro(datos) {
     try {
       if (idEditando === null) {
-        await crear(config.clave, config.prepararNuevo ? config.prepararNuevo(datos) : datos);
+        await config.servicio.crear(config.prepararNuevo ? config.prepararNuevo(datos) : datos);
         mostrarAviso(config.textos.registrado);
       } else {
-        await actualizar(config.clave, idEditando, datos);
+        await config.servicio.actualizar(idEditando, datos);
         mostrarAviso(config.textos.actualizado);
       }
     } catch (error) {
       // Aquí caen los errores del servidor (por ejemplo, "Ya existe un cliente con ese correo")
-      mostrarAviso(error.message);
+      if (!mostrarErrores(error.errores, config.camposApi)) mostrarAviso(error.message);
       return; // nos quedamos en el formulario para que pueda corregir
     }
     await cargarRegistros();
@@ -128,7 +139,7 @@ function iniciarCrud(config) {
   async function confirmarEliminacion() {
     mostrarSi(modal, false);
     try {
-      await borrar(config.clave, idAEliminar);
+      await config.servicio.borrar(idAEliminar);
       mostrarAviso(config.textos.eliminado);
     } catch (error) {
       // Por ejemplo: "No se puede eliminar: el cliente tiene órdenes"
@@ -151,6 +162,25 @@ function iniciarCrud(config) {
     }
   }
 
+
+  const botonExistencias = document.getElementById("boton-existencias");
+  botonExistencias?.addEventListener("click", async () => {
+    if (idEditando === null) return;
+    limpiarErrores();
+    botonExistencias.disabled = true;
+    try {
+      const valor = document.getElementById("unidades").value;
+      await config.servicio.actualizarExistencias(idEditando, valor === "" ? null : Number(valor));
+      mostrarAviso("Existencias actualizadas.");
+      await cargarRegistros();
+      mostrarListado();
+    } catch (error) {
+      if (!mostrarErrores(error.errores)) mostrarAviso(error.message);
+    } finally {
+      botonExistencias.disabled = false;
+    }
+  });
+
   // ----- Conectar los eventos -----
   document.getElementById("boton-nuevo").addEventListener("click", abrirFormularioNuevo);
   document.getElementById("boton-cancelar").addEventListener("click", mostrarListado);
@@ -160,6 +190,6 @@ function iniciarCrud(config) {
   listado.addEventListener("click", manejarClicEnListado);
   buscador.addEventListener("input", pintarListado); // filtra mientras se escribe
 
-  cargarRegistros();
+  sesionPanel.then((sesion) => { if (sesion) return cargarRegistros(); });
   return { pintarListado: pintarListado };
 }

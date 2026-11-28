@@ -1,5 +1,5 @@
 // RESPONSABILIDAD: preparar las imágenes para guardarlas.
-// localStorage tiene poco espacio (~5 MB), así que la imagen se reduce
+// La imagen se reduce para limitar el tamaño de la petición
 // y se convierte en texto (data URL) antes de guardarla.
 
 function leerArchivoComoTexto(archivo) {

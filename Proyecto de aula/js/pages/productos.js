@@ -88,7 +88,7 @@ campoImagen.addEventListener("change", alElegirImagen);
 formularioProducto.addEventListener("reset", function () { mostrarImagenEnFormulario(""); });
 
 iniciarCrud({
-  clave: "productos",
+  servicio: productosService,
   camposBusqueda: ["nombre", "categoria"],
   textos: {
     nuevo: "Registrar producto",

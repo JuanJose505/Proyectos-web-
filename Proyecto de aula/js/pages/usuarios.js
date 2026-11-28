@@ -7,7 +7,7 @@ async function cargarUsuarios() {
   errorListado.textContent = "";
 
   try {
-    const usuarios = await listar("usuarios");
+    const usuarios = await authService.listarUsuarios();
     const filas = usuarios.map((usuario) => {
       const nombre = usuario.nombre || usuario.email;
       const esAdmin = usuario.rol === "admin";
@@ -25,7 +25,7 @@ async function cargarUsuarios() {
   }
 }
 
-async function procesarFormularioUsuario(evento, errorId, estadoId, guardar) {
+async function procesarFormularioUsuario(evento, errorId, estadoId, equivalencias, guardar) {
   evento.preventDefault();
   const boton = evento.currentTarget.querySelector('button[type="submit"]');
   const errorFormulario = document.getElementById(errorId);
@@ -33,20 +33,21 @@ async function procesarFormularioUsuario(evento, errorId, estadoId, guardar) {
   boton.disabled = true;
   errorFormulario.textContent = "";
   estado.textContent = "";
+  evento.currentTarget.querySelectorAll(".error").forEach((elemento) => { elemento.textContent = ""; });
 
   try {
     estado.textContent = await guardar();
     await cargarUsuarios();
   } catch (error) {
-    errorFormulario.textContent = error.message;
+    if (!mostrarErrores(error.errores, equivalencias)) errorFormulario.textContent = error.message;
   } finally {
     boton.disabled = false;
   }
 }
 
 formularioUsuario.addEventListener("submit", (evento) => {
-  return procesarFormularioUsuario(evento, "error-usuario", "estado-usuario", async () => {
-    const cuenta = await crear("registro", {
+  return procesarFormularioUsuario(evento, "error-usuario", "estado-usuario", { nombre: "nombre-usuario", email: "correo-usuario", password: "clave-usuario", rol: "rol-usuario" }, async () => {
+    const cuenta = await authService.crearUsuario({
       nombre: valorDe("nombre-usuario"),
       email: valorDe("correo-usuario"),
       password: document.getElementById("clave-usuario").value,
@@ -58,11 +59,8 @@ formularioUsuario.addEventListener("submit", (evento) => {
 });
 
 formularioPerfil.addEventListener("submit", (evento) => {
-  return procesarFormularioUsuario(evento, "error-perfil", "estado-perfil", async () => {
-    const sesion = await pedir("sesion", {
-      method: "PATCH",
-      body: JSON.stringify({ nombre: valorDe("nombre-perfil") }),
-    });
+  return procesarFormularioUsuario(evento, "error-perfil", "estado-perfil", { nombre: "nombre-perfil" }, async () => {
+    const sesion = await authService.actualizarPerfil(valorDe("nombre-perfil"));
     pintarNombreAdministrador(sesion);
     escribirValor("nombre-perfil", sesion.nombre);
     return "Nombre actualizado.";

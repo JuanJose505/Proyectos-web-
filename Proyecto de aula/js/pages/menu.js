@@ -22,7 +22,7 @@ function cerrarMenuMovil() {
 // si no, la pide al servidor.
 async function actualizarInsigniaOrdenes(ordenes) {
   try {
-    const lista = Array.isArray(ordenes) ? ordenes : await listar("ordenes");
+    const lista = Array.isArray(ordenes) ? ordenes : await ordenesService.listar();
     const ordenesPorAtender = lista.filter(function (orden) {
       return orden.estado === "pendiente" || orden.estado === "proceso";
     });
@@ -34,7 +34,6 @@ async function actualizarInsigniaOrdenes(ordenes) {
 
 document.getElementById("boton-menu").addEventListener("click", alternarMenu);
 fondoOscuro.addEventListener("click", cerrarMenuMovil);
-actualizarInsigniaOrdenes();
 
 function pintarNombreAdministrador(sesion) {
   const nombre = sesion.nombre || sesion.email;
@@ -48,15 +47,18 @@ function pintarNombreAdministrador(sesion) {
 
 async function cargarSesionPanel() {
   try {
-    const sesion = await pedir("sesion");
+    const sesion = await authService.sesion();
     if (sesion.rol === "admin") {
       pintarNombreAdministrador(sesion);
+      actualizarInsigniaOrdenes();
       return sesion;
     }
+    window.location.replace("/catalogo.html");
+    return null;
   } catch (error) {
     // La pantalla de login permite volver a iniciar sesión.
   }
-  window.location.replace("/login.html");
+  window.location.replace("/index.html");
   return null;
 }
 

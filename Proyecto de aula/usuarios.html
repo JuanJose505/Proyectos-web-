@@ -10,7 +10,7 @@
 <body>
 
   <aside class="sidebar" id="sidebar">
-    <a class="logo" href="productos.html">
+    <a class="logo" href="app.html">
       <span class="logo-icono">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="#ffffff" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
           <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
@@ -25,7 +25,7 @@
     <nav class="menu">
       <p class="menu-titulo">Menú principal</p>
       <a class="menu-link" href="ordenes.html">Órdenes <span class="contador" id="insignia-ordenes">0</span></a>
-      <a class="menu-link" href="productos.html">Productos</a>
+      <a class="menu-link" href="app.html">Productos</a>
       <a class="menu-link" href="clientes.html">Clientes</a>
 
       <p class="menu-titulo">Espacio de trabajo</p>
@@ -57,6 +57,7 @@
       <div class="topbar-derecha">
         <strong class="nombre-admin-topbar" data-nombre-admin></strong>
         <span class="avatar" data-avatar-admin aria-hidden="true"></span>
+        <button class="boton boton-blanco sesion-salir" type="button" data-cerrar-sesion>Salir</button>
       </div>
     </header>
 
@@ -66,25 +67,29 @@
       <div class="secciones-usuarios">
         <section class="tarjeta caja-form">
           <h2>Crear cuenta</h2>
-          <form id="formulario-usuario" class="formulario" method="post">
+          <form id="formulario-usuario" class="formulario" method="post" novalidate>
             <div class="campo">
               <label for="nombre-usuario">Nombre</label>
-              <input id="nombre-usuario" maxlength="100" required>
+              <input id="nombre-usuario" maxlength="100" required aria-describedby="nombre-usuario-error">
+              <p id="nombre-usuario-error" class="error" role="alert"></p>
             </div>
             <div class="campo">
               <label for="correo-usuario">Correo</label>
-              <input id="correo-usuario" type="email" maxlength="100" required>
+              <input id="correo-usuario" type="email" maxlength="100" required aria-describedby="correo-usuario-error">
+              <p id="correo-usuario-error" class="error" role="alert"></p>
             </div>
             <div class="campo">
               <label for="clave-usuario">Contraseña</label>
-              <input id="clave-usuario" type="password" autocomplete="new-password" minlength="6" maxlength="72" required>
+              <input id="clave-usuario" type="password" autocomplete="new-password" minlength="6" maxlength="72" required aria-describedby="clave-usuario-error">
+              <p id="clave-usuario-error" class="error" role="alert"></p>
             </div>
             <div class="campo">
               <label for="rol-usuario">Rol</label>
-              <select id="rol-usuario">
+              <select id="rol-usuario" aria-describedby="rol-usuario-error">
                 <option value="usuario">Cliente</option>
                 <option value="admin">Administrador</option>
               </select>
+              <p id="rol-usuario-error" class="error" role="alert"></p>
             </div>
             <button class="boton boton-morado" type="submit">Crear cuenta</button>
             <p class="error" id="error-usuario" role="alert"></p>
@@ -94,10 +99,11 @@
 
         <section class="tarjeta caja-form">
           <h2>Mi perfil</h2>
-          <form id="formulario-perfil" class="formulario" method="post">
+          <form id="formulario-perfil" class="formulario" method="post" novalidate>
             <div class="campo">
               <label for="nombre-perfil">Nombre que se muestra en el panel</label>
-              <input id="nombre-perfil" autocomplete="name" maxlength="100" required>
+              <input id="nombre-perfil" autocomplete="name" maxlength="100" required aria-describedby="nombre-perfil-error">
+              <p id="nombre-perfil-error" class="error" role="alert"></p>
             </div>
             <button class="boton boton-morado" type="submit">Guardar nombre</button>
             <p class="error" id="error-perfil" role="alert"></p>
@@ -116,10 +122,14 @@
     </main>
   </div>
 
-  <script src="js/api.js"></script>
+  <script src="/js/config.js"></script>
+<script src="/js/sesion.js"></script>
+<script src="/js/services/http.js"></script>
+<script src="/js/services/auth.service.js"></script>
+<script src="/js/services/ordenes.service.js"></script>
   <script src="js/formato.js"></script>
   <script src="js/interfaz.js"></script>
-  <script src="js/menu.js"></script>
-  <script src="js/usuarios.js"></script>
+  <script src="js/pages/menu.js"></script>
+  <script src="js/pages/usuarios.js"></script>
 </body>
 </html>

@@ -27,7 +27,7 @@ function llenarFormularioCliente(cliente) {
 }
 
 iniciarCrud({
-  clave: "clientes",
+  servicio: clientesService,
   camposBusqueda: ["nombre", "correo", "telefono"],
   textos: {
     nuevo: "Registrar cliente",

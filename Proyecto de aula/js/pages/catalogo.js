@@ -39,19 +39,19 @@ function crearTarjetaCatalogo(producto) {
 async function cargarCatalogo() {
   let sesion;
   try {
-    sesion = await pedir("sesion");
+    sesion = await authService.sesion();
   } catch (error) {
-    window.location.replace("/login.html");
+    window.location.replace("/index.html");
     return;
   }
 
   if (sesion.rol !== "usuario") {
-    window.location.replace("/productos.html");
+    window.location.replace("/app.html");
     return;
   }
 
   try {
-    const productos = await listar("productos");
+    const productos = await productosService.listar();
     listadoCatalogo.replaceChildren(...productos.map(crearTarjetaCatalogo));
     estadoCatalogo.hidden = productos.length > 0;
     if (productos.length === 0) {

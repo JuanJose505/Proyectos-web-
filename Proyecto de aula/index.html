@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acceso | TecnoMovil</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="/js/config.js" defer></script>
+  <script src="/js/sesion.js" defer></script>
+  <script src="/js/services/http.js" defer></script>
+  <script src="/js/services/auth.service.js" defer></script>
+  <script src="/js/pages/auth.js" defer></script>
+</head>
+<body class="pagina-auth">
+  <main class="formularios-auth">
+    <section class="tarjeta caja-form">
+      <h1>Iniciar sesión</h1>
+      <form id="formulario-login" class="formulario" method="post" novalidate>
+        <div class="campo">
+          <label for="login-email">Correo</label>
+          <input id="login-email" name="email" type="email" autocomplete="username" aria-describedby="login-email-error" required>
+          <p class="error" id="login-email-error" data-error-campo="email" role="alert"></p>
+        </div>
+        <div class="campo">
+          <label for="login-password">Contraseña</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" aria-describedby="login-password-error" required>
+          <p class="error" id="login-password-error" data-error-campo="password" role="alert"></p>
+        </div>
+        <button class="boton boton-morado" type="submit">Entrar</button>
+        <p class="error" data-error-general role="alert"></p>
+      </form>
+    </section>
+
+    <section class="tarjeta caja-form">
+      <h2>Crear cuenta de cliente</h2>
+      <form id="formulario-registro" class="formulario" method="post" novalidate>
+        <div class="campo">
+          <label for="registro-nombre">Nombre</label>
+          <input id="registro-nombre" name="nombre" autocomplete="name" aria-describedby="registro-nombre-error" required>
+          <p class="error" id="registro-nombre-error" data-error-campo="nombre" role="alert"></p>
+        </div>
+        <div class="campo">
+          <label for="registro-email">Correo</label>
+          <input id="registro-email" name="email" type="email" autocomplete="email" aria-describedby="registro-email-error" required>
+          <p class="error" id="registro-email-error" data-error-campo="email" role="alert"></p>
+        </div>
+        <div class="campo">
+          <label for="registro-password">Contraseña</label>
+          <input id="registro-password" name="password" type="password" autocomplete="new-password" aria-describedby="registro-password-error" required>
+          <p class="error" id="registro-password-error" data-error-campo="password" role="alert"></p>
+        </div>
+        <button class="boton boton-morado" type="submit">Registrarme</button>
+        <p class="error" data-error-general role="alert"></p>
+        <p class="gris" id="estado-registro" role="status"></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

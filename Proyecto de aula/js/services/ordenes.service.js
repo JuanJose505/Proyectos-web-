@@ -1,0 +1,1 @@
+const ordenesService = servicioCrud("ordenes");

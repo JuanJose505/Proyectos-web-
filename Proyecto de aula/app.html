@@ -10,7 +10,7 @@
 <body>
 
   <aside class="sidebar" id="sidebar">
-    <a class="logo" href="productos.html">
+    <a class="logo" href="app.html">
       <span class="logo-icono">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="#ffffff" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
           <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
@@ -25,7 +25,7 @@
     <nav class="menu">
       <p class="menu-titulo">Menú principal</p>
       <a class="menu-link" href="ordenes.html">Órdenes <span class="contador" id="insignia-ordenes">0</span></a>
-      <a class="menu-link activo" href="productos.html">Productos</a>
+      <a class="menu-link activo" href="app.html">Productos</a>
       <a class="menu-link" href="clientes.html">Clientes</a>
 
       <p class="menu-titulo">Espacio de trabajo</p>
@@ -57,6 +57,7 @@
       <div class="topbar-derecha">
         <strong class="nombre-admin-topbar" data-nombre-admin></strong>
         <span class="avatar" data-avatar-admin aria-hidden="true"></span>
+        <button class="boton boton-blanco sesion-salir" type="button" data-cerrar-sesion>Salir</button>
       </div>
     </header>
 
@@ -145,6 +146,7 @@
               <p class="error" id="imagen-error"></p>
             </div>
             <div class="botones-form">
+              <button id="boton-existencias" class="boton boton-blanco" type="button" hidden>Guardar solo existencias</button>
               <button type="button" class="boton boton-blanco" id="boton-cancelar">Cancelar</button>
               <button type="submit" class="boton boton-morado">Guardar</button>
             </div>
@@ -168,14 +170,19 @@
 
   <div class="aviso oculto" id="aviso"></div>
 
-<script src="js/api.js"></script>
-<script src="js/datos.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/sesion.js"></script>
+<script src="/js/services/http.js"></script>
+<script src="/js/services/auth.service.js"></script>
+<script src="/js/services/productos.service.js"></script>
+<script src="/js/services/ordenes.service.js"></script>
+<script src="js/filtrar.js"></script>
 <script src="js/validaciones.js"></script>
 <script src="js/formato.js"></script>
 <script src="js/interfaz.js"></script>
-<script src="js/menu.js"></script>
+<script src="js/pages/menu.js"></script>
 <script src="js/imagenes.js"></script>
-<script src="js/crud.js"></script>
-<script src="js/productos.js"></script>
+<script src="js/pages/crud.js"></script>
+<script src="js/pages/productos.js"></script>
 </body>
 </html>

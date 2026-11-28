@@ -58,10 +58,15 @@ function mostrarError(campo, mensaje) {
   document.getElementById(campo + "-error").textContent = mensaje;
 }
 
-function mostrarErrores(errores) {
-  Object.keys(errores).forEach(function (campo) {
-    mostrarError(campo, errores[campo]);
-  });
+function mostrarErrores(errores, equivalencias = {}) {
+  let mostrados = false;
+  for (const [campo, mensaje] of Object.entries(errores ?? {})) {
+    const elemento = document.getElementById((equivalencias[campo] ?? campo) + "-error");
+    if (!elemento) continue;
+    elemento.textContent = mensaje;
+    mostrados = true;
+  }
+  return mostrados;
 }
 
 function limpiarErrores() {

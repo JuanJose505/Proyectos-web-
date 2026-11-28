@@ -527,3 +527,23 @@ h3 { margin: 0 0 4px; font-size: 16px; }
   .nombre-admin-topbar { max-width: 13ch; }
   .topbar-derecha { gap: 8px; }
 }
+
+.pagina-auth { display: block; }
+.formularios-auth {
+  width: min(calc(100% - 40px), 900px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+  margin: 8vh auto 24px;
+}
+.sesion-salir { padding: 7px 9px; white-space: nowrap; }
+.cabecera-catalogo .barra-catalogo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+@media (max-width: 650px) {
+  .formularios-auth { grid-template-columns: 1fr; margin-top: 24px; }
+  .topbar .nombre-admin-topbar { display: none; }
+}

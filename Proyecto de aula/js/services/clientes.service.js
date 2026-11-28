@@ -1,0 +1,1 @@
+const clientesService = servicioCrud("clientes");

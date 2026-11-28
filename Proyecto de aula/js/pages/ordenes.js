@@ -74,7 +74,7 @@ function llenarFormularioOrden(orden) {
 // Cada opción muestra el nombre, pero su valor es el id.
 async function llenarOpcionesDelFormulario() {
   try {
-    const [clientes, productos] = await Promise.all([listar("clientes"), listar("productos")]);
+    const [clientes, productos] = await Promise.all([clientesService.listar(), productosService.listar()]);
     llenarOpciones("cliente", clientes.map(function (cliente) {
       return { valor: cliente.id, texto: cliente.nombre };
     }));
@@ -86,10 +86,11 @@ async function llenarOpcionesDelFormulario() {
   }
 }
 
-llenarOpcionesDelFormulario();
+sesionPanel.then((sesion) => { if (sesion) return llenarOpcionesDelFormulario(); });
 
 const pantallaOrdenes = iniciarCrud({
-  clave: "ordenes",
+  servicio: ordenesService,
+  camposApi: { cliente_id: "cliente", producto_id: "producto" },
   camposBusqueda: ["codigo", "cliente", "producto"],
   textos: {
     nuevo: "Registrar orden",

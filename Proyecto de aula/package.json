@@ -1,21 +1,8 @@
 {
-  "name": "proyecto-de-aula",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node servidor/server.js"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "name": "tecnomovil-frontend",
+  "private": true,
   "type": "module",
-  "dependencies": {
-    "bcryptjs": "^3.0.3",
-    "dotenv": "^18.0.10",
-    "express": "^5.3.0",
-    "jsonwebtoken": "^9.0.3",
-    "mysql2": "^3.24.6"
+  "scripts": {
+    "start": "node servidor-local.js"
   }
 }
