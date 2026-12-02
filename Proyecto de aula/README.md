@@ -2,11 +2,15 @@
 
 Web de TecnoMovil hecha con HTML, CSS y JavaScript. `index.html` contiene el acceso y el registro. `app.html` contiene el CRUD de productos. El cliente accede al catálogo y **Comprar** abre un aviso de demostración.
 
-## Ejecutar
+## Usar la versión publicada
 
-1. En el repositorio **Proyecto-de-aula---Backend**, configura MySQL e inicia la API en el puerto 3001.
-2. En esta carpeta, ejecuta `npm start` con Node.js.
-3. Abre `http://127.0.0.1:5500`. Si cambias la dirección de la API, edita `js/config.js` y configura el origen del frontend en el `.env` del backend.
+GitHub Pages sirve el HTML, los estilos y los scripts. El navegador consulta la API configurada en `js/config.js`, que por defecto apunta a `http://127.0.0.1:3001/api`. Enciende MySQL y la API en el mismo equipo donde abrirás la web. Consulta la configuración de `FRONTEND_ORIGINS` en el [README del backend](https://github.com/JuanJose505/Proyecto-de-aula---Backend#readme). [Abrir TecnoMovil en GitHub Pages](https://juanjose505.github.io/Proyectos-web-/Proyecto%20de%20aula/).
+
+## Desarrollo local
+
+Para probar cambios antes de publicarlos, ejecuta `npm start` en esta carpeta y abre `http://127.0.0.1:5500`. Usa rutas relativas para los recursos y la navegación entre pantallas: GitHub Pages publica la aplicación bajo `/Proyectos-web-/Proyecto%20de%20aula/`.
+
+## Productos y sesión
 
 Al editar un producto, **Guardar solo existencias** usa `PATCH`. El botón principal del formulario guarda todos los campos con `PUT`.
 
