@@ -53,12 +53,12 @@ async function cargarSesionPanel() {
       actualizarInsigniaOrdenes();
       return sesion;
     }
-    window.location.replace("/catalogo.html");
+    window.location.replace("catalogo.html");
     return null;
   } catch (error) {
     // La pantalla de login permite volver a iniciar sesión.
   }
-  window.location.replace("/index.html");
+  window.location.replace("index.html");
   return null;
 }
 

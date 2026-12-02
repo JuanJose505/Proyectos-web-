@@ -15,6 +15,6 @@ function borrarToken() {
 document.querySelectorAll("[data-cerrar-sesion]").forEach((boton) => {
   boton.addEventListener("click", () => {
     borrarToken();
-    window.location.replace("/index.html");
+    window.location.replace("index.html");
   });
 });

@@ -41,12 +41,12 @@ async function cargarCatalogo() {
   try {
     sesion = await authService.sesion();
   } catch (error) {
-    window.location.replace("/index.html");
+    window.location.replace("index.html");
     return;
   }
 
   if (sesion.rol !== "usuario") {
-    window.location.replace("/app.html");
+    window.location.replace("app.html");
     return;
   }
 

@@ -34,7 +34,7 @@ configurarFormularioAuth(formularioLogin, async (datos) => {
   guardarToken(token);
   try {
     const sesion = await authService.sesion();
-    window.location.replace(sesion.rol === "admin" ? "/app.html" : "/catalogo.html");
+    window.location.replace(sesion.rol === "admin" ? "app.html" : "catalogo.html");
   } catch (error) {
     borrarToken();
     throw error;
