@@ -1,19 +1,11 @@
 # Proyectos web
 
-## Ejecutar el frontend de TecnoMovil
+## TecnoMovil
 
-Primero configura MySQL e inicia la API siguiendo el [README del backend](https://github.com/JuanJose505/Proyecto-de-aula---Backend#readme). Deja esa terminal abierta.
+El frontend está publicado en GitHub Pages. Para usarlo con la configuración actual:
 
-En otra terminal, con Git y Node.js instalados, ejecuta:
+1. Enciende MySQL en tu equipo. La primera vez, prepara la base de datos y configura el acceso desde GitHub Pages siguiendo el [README del backend](https://github.com/JuanJose505/Proyecto-de-aula---Backend#readme).
+2. En la carpeta del backend, ejecuta `npm start` y deja la terminal abierta.
+3. Desde ese mismo equipo, abre la web e inicia sesión. [Abrir TecnoMovil en GitHub Pages](https://juanjose505.github.io/Proyectos-web-/Proyecto%20de%20aula/).
 
-```sh
-git clone https://github.com/JuanJose505/Proyectos-web-.git
-cd "Proyectos-web-/Proyecto de aula"
-npm start
-```
-
-Si ya clonaste el repositorio, entra en la carpeta `Proyecto de aula` y ejecuta `npm start`. El servidor del frontend usa módulos incluidos en Node.js.
-
-Abre http://127.0.0.1:5500 y registra una cuenta para probar el acceso. La API debe estar disponible en http://127.0.0.1:3001. Para probar el panel de administración, sigue la sección **Cuentas de demo** del backend.
-
-[Ver los detalles del frontend](Proyecto%20de%20aula/README.md).
+Para probar el panel de administración, consulta **Cuentas de demo** en el README del backend. Para trabajar en el frontend localmente, sigue la [guía del frontend](Proyecto%20de%20aula/README.md).
